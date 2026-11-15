@@ -1,0 +1,40 @@
+name: IndexNow ping
+
+# After each push to main, tell Bing (and other IndexNow engines) which pages changed.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.html'
+  workflow_dispatch:
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Wait for GitHub Pages to publish
+        run: sleep 120
+
+      - name: Submit changed URLs to IndexNow
+        env:
+          KEY: bb9a40da3ced45a493ba7c9c3e363b8a
+          HOST: metaphrase.uk
+        run: |
+          set -e
+          if git rev-parse HEAD~1 >/dev/null 2>&1; then
+            FILES=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- '*.html')
+          else
+            FILES=$(git ls-files '*.html')
+          fi
+          URLS=$(echo "$FILES" | grep -v '^$' | grep -v '^404' | sed -E 's#(^|/)index\.html$#\1#' | sed -E 's#^#https://metaphrase.uk/#' | sort -u)
+          if [ -z "$URLS" ]; then echo "No HTML changes"; exit 0; fi
+          echo "Submitting:"; echo "$URLS"
+          JSON=$(printf '%s\n' "$URLS" | python3 -c 'import json,sys,os; u=[l.strip() for l in sys.stdin if l.strip()]; print(json.dumps({"host":os.environ["HOST"],"key":os.environ["KEY"],"keyLocation":"https://metaphrase.uk/"+os.environ["KEY"]+".txt","urlList":u}))')
+          CODE=$(curl -s -o /tmp/resp.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' -d "$JSON")
+          echo "IndexNow response: $CODE"; cat /tmp/resp.txt || true
+          if [ "$CODE" != "200" ] && [ "$CODE" != "202" ]; then exit 1; fi
