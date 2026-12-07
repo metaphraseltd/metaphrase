@@ -1039,8 +1039,9 @@
 <!-- ═══════════════════════════════════════════════
      CTA BAND
 ═══════════════════════════════════════════════ -->
-<section class="cta-band" aria-labelledby="cta-heading">
-  <div class="container">
+<section class="cta-band cta-band--globe" aria-labelledby="cta-heading">
+  <div class="container cta-globe-grid">
+    <div class="cta-globe-text">
     <h2 id="cta-heading">Ready to Get Started?</h2>
     <p>Get a free, no-obligation quote in minutes. Trusted by legal professionals, the NHS, and global agencies.</p>
     <div class="cta-band-actions">
@@ -1056,6 +1057,20 @@
         <i class="bi bi-telephone-fill" aria-hidden="true"></i>
         07417 371859
       </a>
+    </div>
+    </div>
+
+    <div class="language-globe" id="language-globe" role="img" aria-label="Interactive globe: hover over or tap a country to see the languages spoken there">
+      <div class="lg-canvas"></div>
+      <div class="lg-tooltip" aria-hidden="true">
+        <span class="lg-tooltip-name"></span>
+        <span class="lg-tooltip-langs"></span>
+      </div>
+      <div class="lg-zoom">
+        <button type="button" data-lg-zoom="in" aria-label="Zoom in"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+        <button type="button" data-lg-zoom="out" aria-label="Zoom out"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+      </div>
+      <p class="lg-hint"><i class="bi bi-hand-index" aria-hidden="true"></i> <span class="lg-hint-mouse">Hover over</span><span class="lg-hint-touch">Tap</span> a country to see its languages</p>
     </div>
   </div>
 </section>
@@ -1163,6 +1178,7 @@
      SCRIPTS
 ═══════════════════════════════════════════════ -->
 <script src="/assets/js/premium.js" defer></script>
+<script src="/assets/js/language-globe.js" defer></script>
 
 
   <!-- Cookie Consent Banner -->

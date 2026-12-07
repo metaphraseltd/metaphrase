@@ -684,6 +684,62 @@ textarea.form-control { resize: vertical; min-height: 120px; }
 .cta-band p { color: rgba(255,255,255,0.78); font-size: 1.1rem; margin-bottom: 36px; max-width: 560px; margin-left: auto; margin-right: auto; position: relative; }
 .cta-band-actions { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; position: relative; }
 
+/* CTA band with language globe (homepage): text left, globe right */
+.cta-band--globe { text-align: left; padding: 72px 0; }
+.cta-band--globe::before { left: 72%; width: 720px; height: 620px; background: radial-gradient(ellipse, rgba(37,99,235,0.22) 0%, transparent 65%); }
+.cta-globe-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; position: relative; }
+.cta-band--globe h2 { font-size: clamp(2rem, 4vw, 3rem); }
+.cta-band--globe p { margin-left: 0; margin-right: 0; max-width: 500px; }
+.cta-band--globe .cta-band-actions { justify-content: flex-start; gap: 12px; }
+.cta-band--globe .cta-band-actions .btn-ghost-white { flex-basis: 100%; max-width: max-content; }
+
+.language-globe { position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 560px; justify-self: end; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.language-globe::before { /* placeholder glow until the globe loads */
+  content: ''; position: absolute; inset: 9%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #1a2a4a 0%, #0f1a31 70%);
+  box-shadow: 0 0 60px 8px rgba(59,130,246,0.28), inset 0 0 40px rgba(59,130,246,0.18);
+  transition: opacity .6s var(--ease);
+}
+.language-globe.is-ready::before { opacity: 0; }
+.lg-canvas { position: absolute; inset: 0; cursor: grab; }
+.lg-canvas:active { cursor: grabbing; }
+.lg-canvas canvas { display: block; outline: none; }
+.lg-tooltip {
+  position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none;
+  display: flex; flex-direction: column; gap: 2px; min-width: 120px; max-width: 260px;
+  padding: 12px 16px; border-radius: 12px;
+  background: rgba(8,14,28,0.92); border: 1px solid rgba(96,150,255,0.25);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  opacity: 0; transition: opacity .15s var(--ease);
+}
+.lg-tooltip.is-visible { opacity: 1; }
+.lg-tooltip-name { color: #fff; font-weight: 700; font-size: 1rem; line-height: 1.3; }
+.lg-tooltip-langs { color: #7fa8ff; font-size: 0.92rem; line-height: 1.35; }
+.lg-zoom { position: absolute; right: 2%; bottom: 12%; z-index: 2; display: flex; flex-direction: column; gap: 6px; opacity: 0; transition: opacity .4s var(--ease); }
+.language-globe.is-ready .lg-zoom { opacity: 1; }
+.lg-zoom button {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.22); font-size: 0.95rem;
+  transition: background var(--duration) var(--ease);
+}
+.lg-zoom button:hover { background: rgba(255,255,255,0.18); }
+.cta-band .lg-hint { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; max-width: none; text-align: center; font-size: 0.82rem; color: rgba(255,255,255,0.55); }
+.lg-hint-touch { display: none; }
+@media (hover: none) { .lg-hint-mouse { display: none; } .lg-hint-touch { display: inline; } }
+.language-globe.lg-unsupported .lg-zoom, .language-globe.lg-unsupported .lg-hint { display: none; }
+
+@media (max-width: 991px) {
+  .cta-globe-grid { grid-template-columns: 1fr; gap: 24px; }
+  .language-globe { justify-self: center; max-width: 440px; }
+  .cta-band--globe::before { left: 50%; top: 75%; }
+}
+@media (max-width: 768px) {
+  .cta-band--globe { text-align: center; }
+  .cta-band--globe p { margin-left: auto; margin-right: auto; }
+  .cta-band--globe .cta-band-actions .btn-ghost-white { max-width: none; }
+  .language-globe { max-width: 380px; }
+}
+
 /* ── 18. FOOTER ── */
 footer { background: #08142A; padding: 64px 0 0; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; padding-bottom: 64px; border-bottom: 1px solid rgba(255,255,255,0.1); }
