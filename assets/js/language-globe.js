@@ -119,9 +119,9 @@
     globe.renderer().setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
     var controls = globe.controls();
-    controls.autoRotate = !reduceMotion;
-    controls.autoRotateSpeed = 0.55;
-    controls.enableZoom = false;           // keep page scrolling smooth; use the +/− buttons
+    controls.autoRotate = true;            // always turning slowly; pauses only while a country is hovered
+    controls.autoRotateSpeed = reduceMotion ? 0.3 : 0.5;
+    controls.enableZoom = false;           // keep page scrolling smooth
     controls.enablePan = false;
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
@@ -136,7 +136,7 @@
     }
 
     // Start centred on the UK / Middle East / South Asia
-    globe.pointOfView({ lat: 30, lng: 45, altitude: 1.75 }, 0);
+    globe.pointOfView({ lat: 30, lng: 45, altitude: 1.6 }, 0);
 
     function setHover(d) {
       if (d === hovered) return;
@@ -148,7 +148,7 @@
         .pointColor(globe.pointColor())
         .pointAltitude(globe.pointAltitude());
       canvasHost.style.cursor = hovered ? 'pointer' : 'grab';
-      controls.autoRotate = !hovered && !reduceMotion;
+      controls.autoRotate = !hovered;
 
       var i = info(hovered);
       if (i) {
@@ -183,16 +183,6 @@
     wrap.addEventListener('pointerleave', function (e) {
       if (e.pointerType === 'mouse') setHover(null);
     });
-
-    // Zoom buttons
-    function zoom(f) {
-      var pov = globe.pointOfView();
-      globe.pointOfView({ lat: pov.lat, lng: pov.lng, altitude: Math.max(1.1, Math.min(3.4, pov.altitude * f)) }, 400);
-    }
-    var zin = wrap.querySelector('[data-lg-zoom="in"]');
-    var zout = wrap.querySelector('[data-lg-zoom="out"]');
-    if (zin) zin.addEventListener('click', function () { zoom(0.78); });
-    if (zout) zout.addEventListener('click', function () { zoom(1.28); });
 
     // Size to the container
     // Always size from the globe's own box — never let it fall back to full-window size
