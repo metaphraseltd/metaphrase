@@ -73,9 +73,7 @@
     var globe = new Globe(canvasHost, { rendererConfig: { antialias: true, alpha: true }, animateIn: !reduceMotion })
       .backgroundColor('rgba(0,0,0,0)')
       .showGraticules(false)
-      .showAtmosphere(true)
-      .atmosphereColor('#3b82f6')
-      .atmosphereAltitude(0.18)
+      .showAtmosphere(false)
       .polygonsData(geo.features)
       .polygonCapColor(function (d) { return d === hovered ? COL.capHover : COL.cap; })
       .polygonSideColor(function (d) { return d === hovered ? COL.sideHover : COL.side; })
@@ -126,14 +124,10 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
 
-    // Phones/tablets: let a finger scroll the page instead of getting "stuck" on the globe.
-    // The globe keeps spinning on its own and a tap still shows a country's languages.
-    var touchOnly = window.matchMedia('(hover: none)').matches;
+    // Phones/tablets: a sideways finger swipe spins the globe; an up/down swipe still
+    // scrolls the page, so visitors never get "stuck" on it. A tap shows the languages.
     var tapTimer = null;
-    if (touchOnly) {
-      controls.enableRotate = false;
-      globe.renderer().domElement.style.touchAction = 'pan-y';
-    }
+    globe.renderer().domElement.style.touchAction = 'pan-y';
 
     // Start centred on the UK / Middle East / South Asia
     globe.pointOfView({ lat: 30, lng: 45, altitude: 1.6 }, 0);
