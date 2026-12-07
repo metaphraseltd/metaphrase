@@ -93,11 +93,22 @@
       .pointsMerge(false)
       .pointsTransitionDuration(280)
       .pointLabel(function () { return ''; })
-      .onPolygonHover(setHover)
-      .onPointHover(setHover)
-      .onPolygonClick(setHover)
-      .onPointClick(setHover)
+      .onPolygonHover(onHover)
+      .onPointHover(onHover)
+      .onPolygonClick(onTap)
+      .onPointClick(onTap)
       .onGlobeClick(function () { setHover(null); });
+
+    // Mouse: follow hover. Finger/pen: a tap selects, hover events are ignored
+    var lastPointer = 'mouse';
+    function onHover(d) { if (lastPointer === 'mouse') setHover(d); }
+    function onTap(d) {
+      setHover(d);
+      if (lastPointer !== 'mouse' && d) {
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(function () { setHover(null); }, 4000);
+      }
+    }
 
     // Ocean colour: deep navy sphere
     var mat = globe.globeMaterial();
@@ -146,10 +157,6 @@
         tipLangs.style.display = i.langs ? '' : 'none';
         tip.classList.add('is-visible');
         placeTip();
-        if (touchOnly) {
-          clearTimeout(tapTimer);
-          tapTimer = setTimeout(function () { setHover(null); }, 4000);
-        }
       } else {
         tip.classList.remove('is-visible');
       }
@@ -164,17 +171,15 @@
       tip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
     }
 
-    wrap.addEventListener('pointermove', function (e) {
+    // Capture phase, so the pointer type is known before the globe reacts
+    function track(e) {
+      lastPointer = e.pointerType || 'mouse';
       var r = wrap.getBoundingClientRect();
       pointer.x = e.clientX - r.left;
       pointer.y = e.clientY - r.top;
-      if (hovered) placeTip();
-    });
-    wrap.addEventListener('pointerdown', function (e) {
-      var r = wrap.getBoundingClientRect();
-      pointer.x = e.clientX - r.left;
-      pointer.y = e.clientY - r.top;
-    });
+    }
+    wrap.addEventListener('pointermove', function (e) { track(e); if (hovered) placeTip(); }, true);
+    wrap.addEventListener('pointerdown', track, true);
     wrap.addEventListener('pointerleave', function (e) {
       if (e.pointerType === 'mouse') setHover(null);
     });
@@ -190,8 +195,12 @@
     if (zout) zout.addEventListener('click', function () { zoom(1.28); });
 
     // Size to the container
+    // Always size from the globe's own box — never let it fall back to full-window size
     function resize() {
-      globe.width(canvasHost.clientWidth).height(canvasHost.clientHeight);
+      var w = canvasHost.clientWidth || wrap.clientWidth || 400;
+      var h = canvasHost.clientHeight || wrap.clientHeight || w;
+      w = Math.min(w, 640); h = Math.min(h, 640);
+      globe.width(w).height(h);
     }
     resize();
     if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvasHost);
